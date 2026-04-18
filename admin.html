@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | Pickleball 61</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-wrapper { max-width: 1200px; margin: 100px auto 50px; padding: 2rem; display: none; }
+        .auth-wrapper { max-width: 400px; margin: 150px auto; text-align: center; }
+        
+        .table-container { width: 100%; overflow-x: auto; background: var(--bg-darker); border-radius: 8px; border: 1px solid var(--glass-border); margin-top: 2rem;}
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 1.25rem 1rem; border-bottom: 1px solid var(--glass-border); }
+        th { background: #111; color: var(--text-muted); font-weight: 500; text-transform: uppercase; font-size: 0.85rem; }
+        tr:hover td { background: rgba(57, 255, 20, 0.05); }
+        
+        .status-badge { padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .status-confirmed { background: rgba(57, 255, 20, 0.2); color: var(--neon-green); border: 1px solid var(--neon-green); }
+        .status-cancelled { background: rgba(255, 50, 50, 0.2); color: #ff3232; border: 1px solid #ff3232; }
+
+        .btn-cancel { background: transparent; border: 1px solid #ff3232; color: #ff3232; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; transition: 0.3s; }
+        .btn-cancel:hover { background: rgba(255,50,50,0.1); }
+        
+        /* Modals and Forms */
+        .admin-form-control { width: 100%; padding: 0.8rem; margin: 1rem 0; background: var(--bg-dark); color: #fff; border: 1px solid var(--glass-border); border-radius: 6px;}
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2rem; }
+        .stat-card { background: var(--bg-darker); border: 1px solid var(--glass-border); padding: 1.5rem; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 3rem; font-family: var(--font-heading); color: var(--neon-green); font-weight: 800; }
+        .stat-label { color: var(--text-muted); text-transform: uppercase; font-size: 0.9rem; letter-spacing: 1px; }
+        
+        .admin-tabs { display: flex; gap: 1rem; margin-top: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0px; }
+        .tab-btn { background: transparent; border: none; color: var(--text-muted); font-size: 1.1rem; padding: 0.5rem 1rem; cursor: pointer; transition: 0.3s; font-family: var(--font-heading); }
+        .tab-btn:hover { color: #fff; }
+        .tab-btn.active { color: var(--neon-green); border-bottom: 2px solid var(--neon-green); font-weight: bold; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <nav class="navbar glass">
+        <div class="nav-container">
+            <a href="/" class="logo">PICKLEBALL <span class="neon-text">61</span> | ADMIN</a>
+            <div class="nav-links"><a href="/">Back to Site</a></div>
+        </div>
+    </nav>
+
+    <!-- Login Prompt -->
+    <div class="auth-wrapper glass-panel" id="auth-section">
+        <h2>Admin Authentication</h2>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">Enter password to access dashboard.</p>
+        <input type="password" id="admin-password" class="admin-form-control" placeholder="Password (admin123)">
+        <button id="login-btn" class="btn btn-primary w-100">Login</button>
+        <p id="auth-error" style="color:#ff3232; margin-top: 1rem; display:none;">Incorrect Password</p>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="admin-wrapper" id="dashboard-section">
+        <h1 class="section-title" style="margin:0; text-align:left;">Owner <span class="neon-text">Dashboard</span></h1>
+        
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="switchTab('bookings')">Bookings</button>
+            <button class="tab-btn" onclick="switchTab('users')">Users (CRM)</button>
+            <button class="tab-btn" onclick="switchTab('contacts')">Support Inbox</button>
+            <button class="tab-btn" onclick="switchTab('settings')">Notifications</button>
+        </div>
+
+        <div id="tab-bookings" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-bookings">0</div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="active-bookings">0</div>
+                    <div class="stat-label">Active Bookings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-revenue">₹0</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem; margin-top:2rem; flex-wrap:wrap; gap:1rem;">
+                <h3 style="margin:0;">Booking Ledger</h3>
+                <div style="display:flex; gap:1rem;">
+                    <input type="date" id="filter-date" class="admin-form-control" style="margin:0; width:auto; padding:0.5rem; cursor:pointer;">
+                    <select id="filter-sport" class="admin-form-control" style="margin:0; width:auto; padding:0.5rem;">
+                        <option value="all">All Sports</option>
+                        <option value="pickleball">Pickleball</option>
+                        <option value="badminton">Badminton</option>
+                    </select>
+                    <select id="filter-status" class="admin-form-control" style="margin:0; width:auto; padding:0.5rem;">
+                        <option value="all">All Statuses</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="pending">Pending</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container" style="margin-top:0;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Sport / Court</th>
+                            <th>Date & Time</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-tbody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-users" class="tab-content">
+            <h3 style="margin: 2rem 0 1rem; color:#fff;">Customer Database</h3>
+            <div class="table-container" style="margin-top:0;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Total Bookings</th>
+                            <th>Lifetime Value (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-contacts" class="tab-content">
+            <h3 style="margin: 2rem 0 1rem; color:#fff;">Support Inbox</h3>
+            <p style="color:var(--text-muted); margin-bottom:1rem; font-size:0.9rem;">Messages submitted via the homepage contact form.</p>
+            <div class="table-container" style="margin-top:0;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody id="contacts-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-settings" class="tab-content">
+            <div class="glass-panel" style="margin-top: 2rem; max-width: 600px; padding: 2rem;">
+                <h3 style="margin-bottom: 1rem; color: #fff;">Telegram API Configuration</h3>
+                <p style="color:var(--text-muted); margin-bottom: 2rem; font-size: 0.9rem;">Automated alerts are pushed via Telegram upon successful booking. If these fields are blank, alerts simulate in terminal.</p>
+                
+                <label style="color: #fff; font-size: 0.85rem;">Bot Token</label>
+                <input type="text" id="set-tg-token" class="admin-form-control" placeholder="123456789:AAXxxx..." disabled>
+                
+                <label style="color: #fff; font-size: 0.85rem; margin-top: 1rem; display:block;">Chat ID</label>
+                <input type="text" id="set-tg-chat" class="admin-form-control" placeholder="-100123456789" disabled>
+
+                <div style="display:flex; gap: 1rem; margin-top:2rem;">
+                    <button class="btn btn-outline w-100" id="btn-edit-settings" onclick="toggleEditSettings()">Edit Configuration</button>
+                    <button class="btn btn-primary glow-btn w-100" id="btn-save-settings" onclick="saveSettings()" style="display:none;">Save Settings</button>
+                </div>
+                <p id="settings-status" style="color: var(--neon-green); margin-top: 1rem; display:none; font-weight:bold; text-align:center;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+<div style="text-align: center; padding: 2rem 0; width: 100%;"><p class="credits" style="color: var(--text-muted); font-size: 0.85rem; display: inline-block; margin: 0;">Designed & Developed by <strong style="color: var(--neon-green);">Nexyron Studio</strong></p></div>
+</body>
+</html>

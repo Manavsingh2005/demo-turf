@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Your Game | Pickleball 61</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .booking-container { max-width: 800px; margin: 100px auto 50px; padding: 2rem; }
+        .form-group { margin-bottom: 2rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 1.1rem; }
+        .form-control { width: 100%; padding: 1rem; border-radius: 8px; background: var(--bg-dark); border: 1px solid var(--glass-border); color: #fff; font-family: var(--font-body); font-size: 1rem; }
+        
+        .date-picker { color: #fff; background-color: var(--bg-dark); }
+        .date-picker::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+        .slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .slot-btn { padding: 0.75rem; border-radius: 6px; background: var(--bg-darker); border: 1px solid var(--glass-border); color: #fff; cursor: pointer; transition: var(--transition); text-align: center; }
+        .slot-btn:hover:not(.booked) { border-color: var(--neon-green); box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); }
+        .slot-btn.selected { background: var(--neon-green); color: #000; font-weight: 600; border-color: var(--neon-green); }
+        
+        /* Greyed out logic */
+        .slot-btn.booked { opacity: 0.3; cursor: not-allowed; background: #1a1a1a; text-decoration: line-through; border-color: #333; }
+        
+        .summary-box { margin-top: 3rem; background: var(--bg-darker); border: 1px solid var(--neon-green); padding: 1.5rem; border-radius: 8px; }
+        .flex-row { display: flex; gap: 1rem; }
+        .flex-1 { flex: 1; }
+
+        #alert { padding: 1rem; border-radius: 6px; margin-bottom: 1rem; display: none; }
+        .alert-success { background: rgba(57,255,20,0.1); border: 1px solid var(--neon-green); color: var(--neon-green); }
+        .alert-error { background: rgba(255,50,50,0.1); border: 1px solid #ff3232; color: #ff3232; }
+
+        /* Removed Success Modal Styles as they moved to Checkout */
+    </style>
+</head>
+<body>
+    <nav class="navbar glass">
+        <div class="nav-container">
+            <a href="/" class="logo">PICKLEBALL <span class="neon-text">61</span></a>
+            <div class="nav-links"><a href="/">Home</a></div>
+        </div>
+    </nav>
+
+    <div class="booking-container glass-panel">
+        <h1 class="section-title">Reserve a <span class="neon-text">Court</span></h1>
+        <p class="section-subtitle">Secure your game session online. Slots are updated in real-time.</p>
+        <p class="neon-text" style="font-weight: 600; font-size: 1.1rem; text-align: center; margin-bottom: 2rem;">⚡ All bookings are for exactly 1 hour.</p>
+
+        <div id="alert"></div>
+
+        <form id="booking-form">
+            <div class="flex-row">
+                <div class="form-group flex-1">
+                    <label>Select Sport</label>
+                    <select id="sport" class="form-control" required>
+                        <option value="pickleball">Pickleball</option>
+                        <option value="badminton">Badminton</option>
+                    </select>
+                </div>
+                <div class="form-group flex-1">
+                    <label>Select Court</label>
+                    <select id="court" class="form-control" required>
+                        <option value="court-1">Court 1</option>
+                        <option value="court-3">Court 3</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Select Date</label>
+                <input type="date" id="date" class="form-control date-picker" required>
+            </div>
+            <div class="form-group">
+                <label>Available Time Slots <span id="loading-slots" style="font-size: 0.9rem; color: var(--neon-green); display:none;">(Checking logic...)</span></label>
+                
+                <h4 style="margin: 1rem 0 0.5rem; color: #fff;">Morning</h4>
+                <div id="morning-slots" class="slots-grid"></div>
+
+                <h4 style="margin: 1.5rem 0 0.5rem; color: #fff;">Afternoon / Evening</h4>
+                <div id="evening-slots" class="slots-grid"></div>
+            </div>
+
+            <div class="summary-box">
+                <h3 style="margin-bottom: 0.5rem;">Booking Summary</h3>
+                <p>Price: <strong class="neon-text" id="display-price">₹800</strong></p>
+                <button type="submit" id="submit-btn" class="btn btn-primary w-100 glow-btn" style="margin-top: 1rem;" disabled>Next</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="booking.js"></script>
+<div style="text-align: center; padding: 2rem 0; width: 100%;"><p class="credits" style="color: var(--text-muted); font-size: 0.85rem; display: inline-block; margin: 0;">Designed & Developed by <strong style="color: var(--neon-green);">Nexyron Studio</strong></p></div>
+</body>
+</html>
